@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time Schedule Tilawati Gowa 2027</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5fb;
+  color: #172d50;
+}
+header {
+  background: #12366b;
+  color: white;
+  padding: 35px 20px;
+  text-align: center;
+}
+header h1 { font-size: 24px; }
+main {
+  max-width: 900px;
+  margin: 25px auto;
+  padding: 15px;
+}
+.card {
+  background: white;
+  padding: 20px;
+  margin-bottom: 15px;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px #00000010;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
+  gap: 12px;
+}
+.division {
+  background: #e8f0fc;
+  padding: 18px;
+  border-radius: 10px;
+  text-align: center;
+  font-weight: bold;
+}
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #667;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>TIME SCHEDULE</h1>
+  <h2>TILAWATI CABANG GOWA</h2>
+  <p>TAHUN 2027</p>
+</header>
+<main>
+  <div class="card">
+    <h2>Kalender Kegiatan 2027</h2>
+    <p>Agenda dan jadwal kegiatan Tilawati Cabang Gowa.</p>
+    <h3>Januari 2027</h3>
+    <div id="calendar"></div>
+  </div>
+  <div class="card">
+    <h2>Bidang dan Divisi</h2>
+    <div class="grid">
+      <div class="division">Bidang Administrasi</div>
+      <div class="division">Bidang Diklat</div>
+      <div class="division">Bidang Pengembangan</div>
+      <div class="division">Bidang Supervisi</div>
+      <div class="division">Divisi Kursus Pembina</div>
+      <div class="division">Divisi Kursus Tahsin</div>
+    </div>
+  </div>
+</main>
+<footer>
+  Tilawati Cabang Gowa © 2027
+</footer>
+<script>
+const days = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
+const first = new Date(2027,0,1).getDay();
+const total = 31;
+let html = '<div class="grid">';
+days.forEach(d => html += `<div>${d}</div>`);
+for(let i=0;i<first;i++) html += '<div></div>';
+for(let i=1;i<=total;i++) html += `<div class="division">${i}</div>`;
+html += '</div>';
+document.getElementById('calendar').innerHTML = html;
+</script>
+</body>
+</html>
