@@ -3,53 +3,24 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Time Schedule Tilawati Gowa 2027</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f1f5fb;
- color:#18345b;
-}
-header{
- background:#12366b;
- color:white;
- padding:35px 20px;
- text-align:center;
-}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5fb;color:#19365d}
+header{background:#12366b;color:white;text-align:center;padding:30px 15px}
 header h1{margin:0;font-size:25px}
-header p{margin-bottom:0}
-main{max-width:900px;margin:25px auto;padding:15px}
-.card{
- background:white;
- padding:22px;
- border-radius:14px;
- margin-bottom:18px;
- box-shadow:0 3px 12px #00000010;
-}
-.grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
- gap:12px;
-}
-.division{
- background:#e8f0fc;
- padding:20px 10px;
- border-radius:10px;
- text-align:center;
- font-weight:bold;
-}
-.status{font-size:14px;color:#53677f}
-button{
- background:#16477f;
- color:white;
- border:0;
- padding:12px 18px;
- border-radius:8px;
- cursor:pointer;
-}
+main{max-width:950px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 12px #0001}
+input,select{width:100%;padding:13px;margin:8px 0 16px;border:1px solid #ccd6e5;border-radius:8px;font-size:15px}
+button{background:#16477f;color:white;padding:13px 18px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.division{background:#e8f0fc;padding:18px;border-radius:10px;text-align:center}
+.hidden{display:none}
+.muted{color:#66788d;font-size:13px}
+#message{margin-top:12px;font-size:14px}
+.event{padding:12px;background:#edf3fc;border-radius:8px;margin:9px 0}
 footer{text-align:center;padding:25px;color:#667}
 </style>
 </head>
@@ -62,99 +33,142 @@ footer{text-align:center;padding:25px;color:#667}
 </header>
 
 <main>
+<section id="login" class="card">
+<h2>Login Pengelola</h2>
+<p class="muted">Masuk menggunakan akun administrator.</p>
+
+<label>Email</label>
+<input id="email" type="email" placeholder="Email administrator">
+
+<label>Password</label>
+<input id="password" type="password" placeholder="Password Supabase">
+
+<button id="loginBtn" onclick="login()">MASUK</button>
+<div id="message"></div>
+</section>
+
+<section id="dashboard" class="hidden">
 <div class="card">
-<h2>Status Database</h2>
-<p id="status" class="status">Menghubungkan ke Supabase...</p>
+<h2>Dashboard Pengelola</h2>
+<p id="welcome"></p>
+<button onclick="logout()">Keluar</button>
 </div>
 
 <div class="card">
 <h2>Bidang dan Divisi</h2>
-<div id="divisions" class="grid">
-Memuat data divisi...
-</div>
+<div id="divisions" class="grid"></div>
 </div>
 
 <div class="card">
-<h2>Agenda Kegiatan</h2>
+<h2>Agenda Kegiatan 2027</h2>
 <div id="events">Memuat agenda...</div>
 </div>
+</section>
 </main>
 
-<footer>
-Tilawati Cabang Gowa © 2027
-</footer>
+<footer>Tilawati Cabang Gowa © 2027</footer>
 
 <script type="module">
-import { createClient }
-from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import {createClient} from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const SUPABASE_URL =
-'https://nthqizsepkwgrjyqcwfj.supabase.co';
+const URL='https://nthqizsepkwgrjyqcwfj.supabase.co';
+const KEY='sb_publishable_9dKyfab7oLwbCqGie-qldA_OfQ0KoSS';
+const supabase=createClient(URL,KEY);
 
-const SUPABASE_KEY =
-'sb_publishable_9dKyfab7oLwbCqGie-qldA_OfQ0KoSS';
+const names={
+'administrasi':'Bidang Administrasi',
+'diklat':'Bidang Diklat',
+'pengembangan':'Bidang Pengembangan',
+'supervisi':'Bidang Supervisi',
+'kursus-pembina':'Kursus Pembina TKQ-TPQ',
+'kursus-tahsin':'Kursus Tahsin Tilawati'
+};
 
-const supabase = createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
+const $=id=>document.getElementById(id);
 
-async function loadData(){
- const status = document.getElementById('status');
+async function showDashboard(user){
+ $('login').classList.add('hidden');
+ $('dashboard').classList.remove('hidden');
+ $('welcome').textContent='Login berhasil: '+user.email;
 
- try {
-  const {data: divisions,error: divisionError} =
-  await supabase
-   .from('divisions')
-   .select('id,name')
-   .order('name');
+ const {data:members,error}=await supabase
+  .from('division_members')
+  .select('division_id')
+  .eq('user_id',user.id);
 
-  if(divisionError) throw divisionError;
-
-  document.getElementById('divisions').innerHTML =
-   divisions.map(d =>
-    `<div class="division">${escapeHTML(d.name)}</div>`
-   ).join('');
-
-  const {data: events,error: eventError} =
-  await supabase
-   .from('events')
-   .select('title,event_date,start_time,end_time,status')
-   .eq('status','active')
-   .order('event_date');
-
-  if(eventError) throw eventError;
-
-  document.getElementById('events').innerHTML =
-   events.length
-   ? events.map(e => `
-     <div class="division" style="margin-bottom:10px;text-align:left">
-      <strong>${escapeHTML(e.title)}</strong><br>
-      ${escapeHTML(e.event_date)}
-      ${e.start_time ? ' | '+escapeHTML(e.start_time) : ''}
-     </div>
-    `).join('')
-   : 'Belum ada agenda kegiatan.';
-
-  status.textContent =
-   'Terhubung ke Supabase. Data berhasil dimuat.';
-  status.style.color = 'green';
-
- } catch(error) {
-  status.textContent =
-   'Koneksi atau pembacaan data gagal: ' + error.message;
-  status.style.color = 'red';
+ if(error){
+  $('divisions').textContent='Gagal membaca hak akses: '+error.message;
+  return;
  }
+
+ if(!members.length){
+  $('divisions').textContent='Belum ada divisi yang terhubung dengan akun ini.';
+  return;
+ }
+
+ $('divisions').innerHTML=members.map(m=>
+  `<div class="division">${names[m.division_id]||m.division_id}</div>`
+ ).join('');
+
+ const ids=members.map(m=>m.division_id);
+ const {data:events,error:eventError}=await supabase
+  .from('events')
+  .select('title,event_date,start_time,status')
+  .in('division_id',ids)
+  .order('event_date');
+
+ if(eventError){
+  $('events').textContent='Gagal memuat agenda: '+eventError.message;
+  return;
+ }
+
+ $('events').innerHTML=events.length?events.map(e=>
+  `<div class="event">
+   <strong>${escapeHTML(e.title)}</strong><br>
+   ${escapeHTML(e.event_date)}
+   ${e.start_time?' | '+escapeHTML(e.start_time):''}
+  </div>`
+ ).join(''):'Belum ada agenda kegiatan.';
 }
 
-function escapeHTML(value){
- return String(value ?? '').replace(/[&<>"']/g,c=>({
+function escapeHTML(v){
+ return String(v??'').replace(/[&<>"']/g,c=>({
  '&':'&amp;','<':'&lt;','>':'&gt;',
  '"':'&quot;',"'":'&#39;'
  }[c]));
 }
 
-loadData();
+window.login=async()=>{
+ const email=$('email').value.trim();
+ const password=$('password').value;
+ if(!email||!password){
+  $('message').textContent='Isi email dan password terlebih dahulu.';
+  return;
+ }
+ $('loginBtn').disabled=true;
+ $('message').textContent='Memeriksa akun...';
+
+ const {data,error}=await supabase.auth.signInWithPassword({email,password});
+ $('loginBtn').disabled=false;
+
+ if(error){
+  $('message').textContent='Login gagal: '+error.message;
+  return;
+ }
+ await showDashboard(data.user);
+};
+
+window.logout=async()=>{
+ await supabase.auth.signOut();
+ $('dashboard').classList.add('hidden');
+ $('login').classList.remove('hidden');
+ $('password').value='';
+ $('message').textContent='Anda sudah keluar.';
+};
+
+const {data:{session}}=await supabase.auth.getSession();
+if(session) await showDashboard(session.user);
 </script>
 </body>
 </html>
